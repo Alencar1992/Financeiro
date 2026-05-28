@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Alencar - Finanças</title>
+    <style>
+        :root {
+            --glass-bg: rgba(20, 20, 25, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-light: #e0e0e0;
+            --neon: #00ffff;
+            --inter: #ff7a00;
+        }
+        body {
+            margin: 0; padding: 0;
+            background: #121212; /* Fundo sólido escuro */
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; flex-direction: column; height: 100vh;
+        }
+        .topbar {
+            display: flex; justify-content: space-between; padding: 15px;
+            background: var(--glass-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .btn-glass {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: white; padding: 10px 15px; border-radius: 12px; cursor: pointer;
+            backdrop-filter: blur(10px); display: flex; align-items: center; gap: 8px;
+        }
+        .grid-menu {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px;
+        }
+        .card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 20px; text-align: center; cursor: pointer;
+            backdrop-filter: blur(12px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .card-neon { border-left: 4px solid var(--neon); }
+        .card-inter { border-left: 4px solid var(--inter); }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 10;
+        }
+        .modal.active { display: block; }
+        .modal-content { padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div id="salario-display">💰 Salário: R$ 0,00</div>
+        <button class="btn-glass" id="btn-atualizar">🔄 Atualizar</button>
+    </div>
+
+    <div id="screen-menu" class="grid-menu">
+        <div class="card nav-btn" data-target="entradas">📥 Entradas</div>
+        <div class="card nav-btn" data-target="saidas">📤 Saídas</div>
+        <div class="card nav-btn" data-target="painel">📊 Painel</div>
+        <div class="card nav-btn" data-target="terceiros">👥 Terceiros</div>
+        <div class="card nav-btn" data-target="cobranca">💬 Cobrança (WhatsApp)</div>
+        <div class="card nav-btn" data-target="netflix">🎬 Netflix</div>
+        <div class="card nav-btn" data-target="entregas">📦 Entregas</div>
+        <div class="card nav-btn" data-target="fixas">📅 Despesas Fixas</div>
+        <div class="card nav-btn" data-target="salario">💵 Inserir Salário</div>
+    </div>
+
+    <div id="screen-painel" class="modal">
+        <div class="modal-content">
+            <button class="btn-glass nav-btn" data-target="menu">⬅ Voltar</button>
+            <div class="grid-menu" style="margin-top: 20px;">
+                <div class="card card-inter action-btn" data-action="faturaInter">🟠 Cartão Inter</div>
+                <div class="card card-neon action-btn" data-action="faturaNeon">🩵 Cartão Neon</div>
+                <div class="card">📉 Gastos LUCAS<br><span id="val-gastos-lucas">R$ 0,00</span></div>
+                <div class="card">📈 Saldo LUCAS<br><span id="val-saldo-lucas">R$ 0,00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dynamic-modal" class="modal">
+        <div class="modal-content">
+            <button class="btn-glass action-btn" data-action="closeModal">⬅ Voltar</button>
+            <div id="modal-body" style="margin-top: 20px; color: white;"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
