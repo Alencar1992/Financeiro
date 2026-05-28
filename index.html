@@ -3,57 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App Alencar - Finanças</title>
+    <title>Controle Financeiro</title>
     <style>
         :root {
             --glass-bg: rgba(20, 20, 25, 0.75);
             --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.05);
             --text-light: #e0e0e0;
             --neon: #00ffff;
             --inter: #ff7a00;
+            --success: #00e676;
+            --danger: #ff1744;
         }
         body {
-            margin: 0; padding: 0;
-            background: #121212; /* Fundo sólido escuro */
-            color: var(--text-light);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex; flex-direction: column; height: 100vh;
+            margin: 0; padding: 0; background: #121212; color: var(--text-light);
+            font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; height: 100vh;
         }
         .topbar {
             display: flex; justify-content: space-between; padding: 15px;
-            background: var(--glass-bg); backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--glass-border);
+            background: var(--glass-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border);
         }
         .btn-glass {
-            background: var(--glass-bg); border: 1px solid var(--glass-border);
-            color: white; padding: 10px 15px; border-radius: 12px; cursor: pointer;
-            backdrop-filter: blur(10px); display: flex; align-items: center; gap: 8px;
+            background: var(--glass-bg); border: 1px solid var(--glass-border); color: white;
+            padding: 10px 15px; border-radius: 8px; cursor: pointer; backdrop-filter: blur(10px);
+            display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center;
         }
-        .grid-menu {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px;
-        }
+        .btn-glass:hover { background: var(--glass-hover); }
+        .grid-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px; }
+        .grid-1 { grid-template-columns: 1fr; }
         .card {
-            background: var(--glass-bg); border: 1px solid var(--glass-border);
-            border-radius: 16px; padding: 20px; text-align: center; cursor: pointer;
-            backdrop-filter: blur(12px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px;
+            padding: 20px; text-align: center; cursor: pointer; backdrop-filter: blur(12px);
         }
         .card-neon { border-left: 4px solid var(--neon); }
         .card-inter { border-left: 4px solid var(--inter); }
+        
+        /* Modais */
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 10;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(15px); z-index: 10; overflow-y: auto;
         }
         .modal.active { display: block; }
+        .modal-header { padding: 15px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--glass-border); }
         .modal-content { padding: 20px; }
+        
+        /* Formulários */
+        .input-glass {
+            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border);
+            color: white; box-sizing: border-box; outline: none;
+        }
+        .input-glass option { background: #121212; }
     </style>
 </head>
 <body>
+    <!-- Barra Superior -->
     <div class="topbar">
-        <div id="salario-display">💰 Salário: R$ 0,00</div>
-        <button class="btn-glass" id="btn-atualizar">🔄 Atualizar</button>
+        <div id="display-salario">💰 Salário: R$ 0,00</div>
+        <button class="btn-glass" id="btn-atualizar" style="width: auto;">🔄 Atualizar</button>
     </div>
 
-    <div id="screen-menu" class="grid-menu">
+    <!-- TELA PRINCIPAL: MENU -->
+    <div id="screen-menu" class="grid-menu modal active" style="position: relative; background: transparent; backdrop-filter: none;">
         <div class="card nav-btn" data-target="entradas">📥 Entradas</div>
         <div class="card nav-btn" data-target="saidas">📤 Saídas</div>
         <div class="card nav-btn" data-target="painel">📊 Painel</div>
@@ -65,25 +76,190 @@
         <div class="card nav-btn" data-target="salario">💵 Inserir Salário</div>
     </div>
 
+    <!-- TELA: PAINEL -->
     <div id="screen-painel" class="modal">
-        <div class="modal-content">
-            <button class="btn-glass nav-btn" data-target="menu">⬅ Voltar</button>
-            <div class="grid-menu" style="margin-top: 20px;">
-                <div class="card card-inter action-btn" data-action="faturaInter">🟠 Cartão Inter</div>
-                <div class="card card-neon action-btn" data-action="faturaNeon">🩵 Cartão Neon</div>
-                <div class="card">📉 Gastos LUCAS<br><span id="val-gastos-lucas">R$ 0,00</span></div>
-                <div class="card">📈 Saldo LUCAS<br><span id="val-saldo-lucas">R$ 0,00</span></div>
-            </div>
+        <div class="modal-header">
+            <button class="btn-glass nav-btn" data-target="menu" style="width: auto;">⬅ Voltar</button>
+            <h3>Painel Lucas</h3>
+        </div>
+        <div class="grid-menu modal-content">
+            <div class="card card-inter action-btn" data-action="verFatura" data-cartao="Inter">🟠 Cartão Inter</div>
+            <div class="card card-neon action-btn" data-action="verFatura" data-cartao="Neon">🩵 Cartão Neon</div>
+            <div class="card">📉 Gastos LUCAS<br><strong id="display-gastos" style="color: var(--danger)">R$ 0,00</strong></div>
+            <div class="card">📈 Saldo LUCAS<br><strong id="display-saldo" style="color: var(--success)">R$ 0,00</strong></div>
         </div>
     </div>
 
-    <div id="dynamic-modal" class="modal">
-        <div class="modal-content">
-            <button class="btn-glass action-btn" data-action="closeModal">⬅ Voltar</button>
-            <div id="modal-body" style="margin-top: 20px; color: white;"></div>
+    <!-- TELA: NETFLIX -->
+    <div id="screen-netflix" class="modal">
+        <div class="modal-header">
+            <button class="btn-glass nav-btn" data-target="menu" style="width: auto;">⬅ Voltar</button>
+            <h3>🎬 Assinatura Netflix (R$ 15,00)</h3>
+        </div>
+        <div class="grid-menu modal-content">
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="MARCELO" data-desc="Netflix" data-valor="15">Cobrar Marcelo</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="FERNANDA" data-desc="Netflix" data-valor="15">Cobrar Fernanda</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="VITÓRIA" data-desc="Netflix" data-valor="15">Cobrar Vitória</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="MOISÉS" data-desc="Netflix" data-valor="15">Cobrar Moisés</button>
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- TELA: ENTREGAS -->
+    <div id="screen-entregas" class="modal">
+        <div class="modal-header">
+            <button class="btn-glass nav-btn" data-target="menu" style="width: auto;">⬅ Voltar</button>
+            <h3>📦 Entregas Rápidas</h3>
+        </div>
+        <div class="grid-menu modal-content grid-1">
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="LUCAS" data-desc="Postagem PriPel" data-valor="5">Postagem PriPel (R$ 5,00)</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="LUCAS" data-desc="Lalamove" data-valor="0">Lalamove (Informar Valor)</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="LUCAS" data-desc="iFood" data-valor="0">iFood (Informar Valor)</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="LUCAS" data-desc="Entrega PriPel" data-valor="0">Entrega PriPel</button>
+            <button class="btn-glass action-btn" data-action="addFixo" data-nome="LUCAS" data-desc="Brie" data-valor="0">Brie</button>
+        </div>
+    </div>
+
+    <!-- TELA: SAÍDAS GERAIS -->
+    <div id="screen-saidas" class="modal">
+        <div class="modal-header">
+            <button class="btn-glass nav-btn" data-target="menu" style="width: auto;">⬅ Voltar</button>
+            <h3>📤 Nova Saída</h3>
+        </div>
+        <div class="modal-content">
+            <input type="text" id="saida-desc" class="input-glass" placeholder="Descrição do Gasto">
+            <input type="number" id="saida-valor" class="input-glass" placeholder="Valor (R$)">
+            <input type="text" id="saida-nome" class="input-glass" placeholder="Nome da Pessoa (Ex: LUCAS)" value="LUCAS">
+            <select id="saida-cartao" class="input-glass">
+                <option value="Nenhum">Sem Cartão / PIX</option>
+                <option value="Inter">Cartão Inter (Laranja)</option>
+                <option value="Neon">Cartão Neon (Azul)</option>
+            </select>
+            <button class="btn-glass action-btn" data-action="registrarSaida">Registrar Saída</button>
+        </div>
+    </div>
+
+    <!-- TELA: INSERIR SALÁRIO -->
+    <div id="screen-salario" class="modal">
+        <div class="modal-header">
+            <button class="btn-glass nav-btn" data-target="menu" style="width: auto;">⬅ Voltar</button>
+            <h3>💵 Atualizar Salário</h3>
+        </div>
+        <div class="modal-content">
+            <input type="number" id="input-salario" class="input-glass" placeholder="Valor Recebido (R$)">
+            <button class="btn-glass action-btn" data-action="atualizarSalario">Salvar Salário</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE ALERTA DINÂMICO (Substitui o alert nativo) -->
+    <div id="modal-alert" class="modal" style="z-index: 999; background: rgba(0,0,0,0.9);">
+        <div class="modal-content" style="margin-top: 50%; text-align: center;">
+            <h3 id="alert-msg">Mensagem</h3>
+            <button class="btn-glass action-btn" data-action="closeAlert">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ESTADO REATIVO (Substitui frameworks, atualiza UI sozinho) ---
+        const dataStore = {
+            salario: 0,
+            gastosLucas: 0,
+            entradas: 0,
+            dbUrl: "https://script.google.com/macros/s/AKfycbwvyXpaAlYsd5EhpDGnkNHZWunltfsSz_x3QiW0EvNNhWEnmgvs_qJoNRcGn-WsUM_q/exec" // Coloque a URL do Apps Script aqui
+        };
+
+        const stateHandler = {
+            set(target, property, value) {
+                target[property] = value;
+                // Atualizações automáticas de UI (Mapeamento direto)
+                const uiMap = {
+                    'salario': () => document.getElementById('display-salario').innerText = `💰 Salário: R$ ${value.toFixed(2)}`,
+                    'gastosLucas': () => document.getElementById('display-gastos').innerText = `R$ ${value.toFixed(2)}`
+                };
+                (uiMap[property] || (() => {}))();
+                
+                // Saldo Calculado do Lucas
+                const saldo = target.salario + target.entradas - target.gastosLucas;
+                document.getElementById('display-saldo').innerText = `R$ ${saldo.toFixed(2)}`;
+                return true;
+            }
+        };
+        const state = new Proxy(dataStore, stateHandler);
+
+        // --- SISTEMA DE ROTEAMENTO SEM IF/ELSE ---
+        const fecharTodasTelas = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        
+        const openScreen = (target) => {
+            fecharTodasTelas();
+            const tela = document.getElementById(`screen-${target}`);
+            (tela && tela.classList.add('active')); // Avaliação de curto-circuito (evita IF)
+        };
+
+        // --- DICIONÁRIO DE AÇÕES ---
+        const actions = {
+            'closeAlert': () => document.getElementById('modal-alert').classList.remove('active'),
+            
+            'showAlert': (msg) => {
+                document.getElementById('alert-msg').innerText = msg;
+                document.getElementById('modal-alert').classList.add('active');
+            },
+
+            'atualizarSalario': () => {
+                const val = parseFloat(document.getElementById('input-salario').value) || 0;
+                state.salario = val;
+                actions.showAlert("Salário Atualizado!");
+                openScreen('menu');
+            },
+
+            'addFixo': (dataset) => {
+                const valorReq = dataset.valor === "0" ? prompt(`Valor para ${dataset.desc}:`) : dataset.valor;
+                const registro = { desc: dataset.desc, valor: parseFloat(valorReq), nome: dataset.nome, tipo: 'Saida' };
+                actions.processarGasto(registro);
+                actions.showAlert(`Registrado: ${dataset.desc} para ${dataset.nome}`);
+            },
+
+            'registrarSaida': () => {
+                const registro = {
+                    desc: document.getElementById('saida-desc').value,
+                    valor: parseFloat(document.getElementById('saida-valor').value) || 0,
+                    nome: document.getElementById('saida-nome').value.toUpperCase(),
+                    cartao: document.getElementById('saida-cartao').value,
+                    tipo: 'Saida'
+                };
+                actions.processarGasto(registro);
+                actions.showAlert("Saída Registrada!");
+                document.getElementById('saida-desc').value = ''; // Limpa
+            },
+
+            'processarGasto': (registro) => {
+                // Soma nos gastos do Lucas APENAS se o nome for LUCAS (usando dicionário/curto-circuito)
+                const regrasNome = {
+                    'LUCAS': () => { state.gastosLucas += registro.valor; }
+                };
+                (regrasNome[registro.nome] || (() => {}))();
+                
+                console.log("Enviando para GAS:", registro);
+                // POST para o GAS aconteceria aqui.
+            },
+
+            'verFatura': (dataset) => {
+                actions.showAlert(`Abrindo Fatura do Cartão ${dataset.cartao}... (Integração GAS necessária)`);
+            }
+        };
+
+        // --- LISTENERS DE EVENTOS ---
+        const handleEvent = (e, type) => {
+            const attr = e.currentTarget.getAttribute(`data-${type}`);
+            const payload = type === 'action' ? e.currentTarget.dataset : attr;
+            const dict = type === 'target' ? { default: () => openScreen(attr) } : actions;
+            
+            (dict[attr] || dict.default || (() => {}))(payload);
+        };
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', (e) => handleEvent(e, 'target')));
+        document.querySelectorAll('.action-btn').forEach(btn => btn.addEventListener('click', (e) => handleEvent(e, 'action')));
+        
+        // Inicialização
+        openScreen('menu');
+    </script>
 </body>
 </html>
